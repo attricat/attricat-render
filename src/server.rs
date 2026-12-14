@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use axum::Router;
-use axum::body::Body;
+use axum::body::{Body, HttpBody};
 use axum::extract::{DefaultBodyLimit, Path, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::middleware::{self, Next};
@@ -324,8 +324,9 @@ async fn log_request(request: Request, next: Next) -> Response {
         .headers()
         .get(header::CONTENT_LENGTH)
         .and_then(|value| value.to_str().ok())
-        .unwrap_or("-")
-        .to_owned();
+        .map(str::to_owned)
+        .or_else(|| response.body().size_hint().exact().map(|n| n.to_string()))
+        .unwrap_or_else(|| "-".into());
     log(&[
         ("event", "request".into()),
         ("method", method),

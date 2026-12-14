@@ -1,0 +1,28 @@
+# attricat-render behind Caddy, which terminates TLS for render.mock.test
+# with its own local CA, on host port 9443. Set RENDER_TOKEN first.
+services:
+  render:
+    image: attricat-render:typst-0.15
+    build: .
+    environment:
+      RENDER_TOKEN: ${RENDER_TOKEN:?set RENDER_TOKEN to the bearer token clients send}
+    volumes:
+      - render-data:/var/lib/attricat-render
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "127.0.0.1:9443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - render
+    restart: unless-stopped
+
+volumes:
+  render-data:
+  caddy-data:
+  caddy-config:

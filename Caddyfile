@@ -1,0 +1,10 @@
+{
+	# The local CA's root stays in the container's /data volume; copy it
+	# out with `just caddy-root` rather than installing it anywhere.
+	skip_install_trust
+}
+
+render.mock.test {
+	tls internal
+	reverse_proxy render:8080
+}
