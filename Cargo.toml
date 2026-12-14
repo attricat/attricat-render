@@ -1,0 +1,28 @@
+[package]
+name = "attricat-render"
+version = "0.1.0"
+description = "Sets Typst documents as PDF or PNG for Attricat extensions"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
+base64 = "0.22"
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "fs", "process", "signal", "time", "io-util", "sync"] }
+tokio-util = { version = "0.7", features = ["io"] }
+typst = "0.15.1"
+typst-layout = "0.15.1"
+typst-pdf = "0.15.1"
+typst-render = "0.15.1"
+
+[dev-dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
